@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 10px; direction: rtl; }
+
+  #toolbar {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 6px 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+
+  .tb-btn {
+    padding: 4px 8px;
+    border: 1px solid #bbb;
+    background: #f9f9f9;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    min-width: 28px;
+    text-align: center;
+  }
+  .tb-btn:hover { background: #e0e0e0; }
+
+  .tb-sep { width: 1px; background: #ccc; height: 22px; margin: 0 2px; }
+
+  select.tb-select {
+    padding: 3px 5px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    font-size: 13px;
+    background: #f9f9f9;
+    cursor: pointer;
+  }
+
+  #ph-bar {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 5px 8px;
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  #ph-bar span { font-size: 12px; color: #555; }
+  .ph-btn {
+    padding: 3px 10px;
+    background: #e8e8e8;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .ph-btn:hover { background: #d0d0d0; }
+
+  #subject-row {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+  #subject-row label { font-size: 13px; font-weight: bold; white-space: nowrap; }
+  #subject-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    direction: rtl;
+    font-family: Arial, sans-serif;
+  }
+
+  #editor {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    min-height: 220px;
+    padding: 12px;
+    outline: none;
+    font-size: 14px;
+    direction: rtl;
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  #templates-panel {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+  #templates-panel h4 { font-size: 13px; margin-bottom: 5px; }
+  #tpl-list { width: 100%; font-size: 13px; padding: 3px; border: 1px solid #ccc; border-radius: 4px; }
+
+  #tpl-btns { display: flex; gap: 6px; margin-top: 5px; }
+
+  #bottom-bar {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    justify-content: flex-end;
+  }
+
+  .action-btn {
+    padding: 7px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+  }
+  #btn-send { background: #25D366; color: white; }
+  #btn-send:hover { background: #1ebe5a; }
+  #btn-cancel { background: #e0e0e0; color: #333; }
+  #btn-cancel:hover { background: #ccc; }
+
+  .small-btn {
+    padding: 4px 10px;
+    font-size: 12px;
+    border: 1px solid #bbb;
+    background: #f0f0f0;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .small-btn:hover { background: #e0e0e0; }
+</style>
+</head>
+<body>
+
+<!-- Templates panel -->
+<div id="templates-panel">
+  <h4>תבניות שמורות:</h4>
+  <select id="tpl-list" size="3"></select>
+  <div id="tpl-btns">
+    <button class="small-btn" onclick="loadTemplate()">טען</button>
+    <button class="small-btn" onclick="deleteTemplate()">מחק</button>
+  </div>
+</div>
+
+<!-- Subject -->
+<div id="subject-row">
+  <label>נושא:</label>
+  <input id="subject-input" type="text" placeholder="נושא המייל..." />
+</div>
+
+<!-- Toolbar -->
+<div id="toolbar">
+  <button class="tb-btn" onclick="exec('bold')"><b>B</b></button>
+  <button class="tb-btn" onclick="exec('italic')"><i>I</i></button>
+  <button class="tb-btn" onclick="exec('underline')"><u>U</u></button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" title="RTL" onclick="setDir('rtl')">&#x202B;RTL</button>
+  <button class="tb-btn" title="LTR" onclick="setDir('ltr')">LTR&#x202A;</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="exec('justifyRight')">&#8677;</button>
+  <button class="tb-btn" onclick="exec('justifyCenter')">&#8676;</button>
+  <button class="tb-btn" onclick="exec('justifyLeft')">&#8675;</button>
+  <button class="tb-btn" onclick="exec('justifyFull')">&#8596;</button>
+  <div class="tb-sep"></div>
+  <select class="tb-select" onchange="exec('fontSize', this.value); this.value=''">
+    <option value="">גודל</option>
+    <option value="1">8</option>
+    <option value="2">10</option>
+    <option value="3">12</option>
+    <option value="4">14</option>
+    <option value="5">18</option>
+    <option value="6">24</option>
+    <option value="7">36</option>
+  </select>
+  <select class="tb-select" onchange="exec('fontName', this.value); this.value=''">
+    <option value="">גופן</option>
+    <option value="Arial">Arial</option>
+    <option value="David">David</option>
+    <option value="Times New Roman">Times</option>
+    <option value="Courier New">Courier</option>
+  </select>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="exec('insertUnorderedList')">&#8226; רשימה</button>
+  <button class="tb-btn" onclick="exec('insertOrderedList')">1. רשימה</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="exec('removeFormat')">נקה</button>
+</div>
+
+<!-- Placeholders -->
+<div id="ph-bar">
+  <span>הוסף:</span>
+  <button class="ph-btn" onclick="insertPH('{first_name}')">שם פרטי</button>
+  <button class="ph-btn" onclick="insertPH('{last_name}')">שם משפחה</button>
+  <button class="ph-btn" onclick="insertPH('{details}')">פרטים</button>
+</div>
+
+<!-- Editor -->
+<div id="editor" contenteditable="true" dir="rtl"></div>
+
+<!-- Bottom -->
+<div id="bottom-bar">
+  <button class="action-btn" id="btn-save-tpl" onclick="saveTemplate()" style="background:#4a90d9;color:white;padding:7px 16px;border:none;border-radius:5px;cursor:pointer;font-size:13px;">💾 שמור תבנית</button>
+  <button class="action-btn" id="btn-send" onclick="doSend()">שלח</button>
+  <button class="action-btn" id="btn-cancel" onclick="doCancel()">ביטול</button>
+</div>
+
+<script>
+  var _templates = [];
+
+  function initTemplates(data) {
+    _templates = data;
+    refreshList();
+  }
+
+  window.addEventListener('pywebviewready', function() {
+    window.pywebview.api.get_templates_json().then(function(json_str) {
+      initTemplates(JSON.parse(json_str));
+    });
+  });
+
+  function refreshList() {
+    var sel = document.getElementById('tpl-list');
+    sel.innerHTML = '';
+    _templates.forEach(function(t, i) {
+      var opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = t.name;
+      sel.appendChild(opt);
+    });
+  }
+
+  function exec(cmd, val) {
+    document.getElementById('editor').focus();
+    document.execCommand(cmd, false, val || null);
+  }
+
+  function setDir(dir) {
+    var sel = window.getSelection();
+    if (sel && sel.rangeCount > 0) {
+      var el = sel.getRangeAt(0).commonAncestorContainer;
+      if (el.nodeType === 3) el = el.parentElement;
+      el.style.direction = dir;
+      el.style.textAlign = dir === 'rtl' ? 'right' : 'left';
+    } else {
+      document.getElementById('editor').style.direction = dir;
+    }
+  }
+
+  function insertPH(ph) {
+    document.getElementById('editor').focus();
+    document.execCommand('insertText', false, ph);
+  }
+
+  function loadTemplate() {
+    var sel = document.getElementById('tpl-list');
+    var idx = parseInt(sel.value);
+    if (isNaN(idx) || !_templates[idx]) return;
+    var t = _templates[idx];
+    document.getElementById('subject-input').value = t.subject || '';
+    document.getElementById('editor').innerHTML = t.body || '';
+  }
+
+  function deleteTemplate() {
+    var sel = document.getElementById('tpl-list');
+    var idx = parseInt(sel.value);
+    if (isNaN(idx) || !_templates[idx]) return;
+    if (!confirm('למחוק את "' + _templates[idx].name + '"?')) return;
+    _templates.splice(idx, 1);
+    refreshList();
+    window.pywebview.api.save_templates(JSON.stringify(_templates));
+  }
+
+  function saveTemplate() {
+    var subject = document.getElementById('subject-input').value.trim();
+    var body = document.getElementById('editor').innerHTML.trim();
+    if (!subject && !body) { alert('אנא מלא נושא וגוף הודעה לפני השמירה.'); return; }
+    var name = prompt('שם התבנית:');
+    if (!name || !name.trim()) return;
+    _templates.push({ name: name.trim(), subject: subject, body: body });
+    refreshList();
+    window.pywebview.api.save_templates(JSON.stringify(_templates));
+    alert('התבנית נשמרה.');
+  }
+
+  function doSend() {
+    var subject = document.getElementById('subject-input').value.trim();
+    var body = document.getElementById('editor').innerHTML.trim();
+    if (!subject) { alert('אנא הזן נושא.'); return; }
+    if (!body || body === '<br>') { alert('אנא הזן גוף הודעה.'); return; }
+    window.pywebview.api.confirm(JSON.stringify({ subject: subject, body: body }));
+  }
+
+  function doCancel() {
+    window.pywebview.api.cancel();
+  }
+</script>
+</body>
+</html>

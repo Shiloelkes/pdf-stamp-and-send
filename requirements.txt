@@ -1,5 +1,9 @@
-pymupdf
 pandas
-pywin32
-pyautogui
 openpyxl
+PyMuPDF
+Pillow
+pywebview
+pyperclip
+keyboard
+PyGetWindow
+pyinstaller

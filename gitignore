@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDEs and editors
+.idea/
+.vscode/
+*.iml
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# Secrets and local configuration
+config.json
+.env
+.env.*
+!.env.example
+
+# Generated reports and runtime files
+Report_*.txt
+reports/
+signed/
+email_templates.json
+whatsapp_templates.json
+
+# User-selected/generated documents
+*.pdf
+*.xlsx
+*.xlsm
+!template.xlsx
+
+# Logs and temporary files
+*.log
+*.tmp
+~$*
+
+# Operating systems
+.DS_Store
+Thumbs.db
+desktop.ini
